@@ -1,0 +1,35 @@
+<div th:if="${success}" th:text="${success}"></div>
+
+<h2>Upraviť profil</h2>
+<form th:action="@{/profile}" th:object="${profileForm}" method="post">
+    <label>Meno</label>
+    <input type="text" th:field="*{firstName}">
+    <small th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></small>
+
+    <label>Priezvisko</label>
+    <input type="text" th:field="*{lastName}">
+    <small th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></small>
+
+    <label>Telefón</label>
+    <input type="text" th:field="*{phone}" placeholder="+421900123456">
+    <small th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+
+    <button type="submit">Uložiť</button>
+</form>
+
+<h2>Zmena hesla</h2>
+<form th:action="@{/profile/password}" th:object="${passwordForm}" method="post">
+    <label>Aktuálne heslo</label>
+    <input type="password" th:field="*{currentPassword}">
+    <small th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></small>
+
+    <label>Nové heslo</label>
+    <input type="password" th:field="*{newPassword}">
+    <small th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></small>
+
+    <label>Potvrdenie nového hesla</label>
+    <input type="password" th:field="*{confirmNewPassword}">
+    <small th:if="${#fields.hasErrors('confirmNewPassword')}" th:errors="*{confirmNewPassword}"></small>
+
+    <button type="submit">Zmeniť heslo</button>
+</form>

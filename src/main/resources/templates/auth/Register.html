@@ -1,0 +1,124 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}"
+     layout:fragment="content">
+
+    <div class="content-wrapper auth-wrapper">
+        <section class="auth-card auth-card-register">
+            <div class="auth-intro">
+                <h1>Registrácia</h1>
+                <p>Vytvorte si účet pre prístup ku kurzom a študijnému obsahu UKF.</p>
+            </div>
+
+            <form th:action="@{/auth/register}"
+                  th:object="${registrationForm}"
+                  method="post"
+                  class="auth-form">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-field">
+                            <label for="firstName" class="form-label">Meno</label>
+                            <input type="text"
+                                   th:field="*{firstName}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid'"
+                                   id="firstName"
+                                   placeholder="Zadajte meno">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('firstName')}"
+                                 th:errors="*{firstName}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-field">
+                            <label for="lastName" class="form-label">Priezvisko</label>
+                            <input type="text"
+                                   th:field="*{lastName}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid'"
+                                   id="lastName"
+                                   placeholder="Zadajte priezvisko">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('lastName')}"
+                                 th:errors="*{lastName}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-field">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email"
+                                   th:field="*{email}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   id="email"
+                                   placeholder="Zadajte email">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-field">
+                            <label for="phone" class="form-label">Telefón</label>
+                            <input type="text"
+                                   th:field="*{phone}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                                   id="phone"
+                                   placeholder="Zadajte telefón">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('phone')}"
+                                 th:errors="*{phone}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-field">
+                            <label for="password" class="form-label">Heslo</label>
+                            <input type="password"
+                                   th:field="*{password}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                                   id="password"
+                                   placeholder="Zadajte heslo">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('password')}"
+                                 th:errors="*{password}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-field">
+                            <label for="confirmPassword" class="form-label">Potvrdenie hesla</label>
+                            <input type="password"
+                                   th:field="*{confirmPassword}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                                   id="confirmPassword"
+                                   placeholder="Zopakujte heslo">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('confirmPassword')}"
+                                 th:errors="*{confirmPassword}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 auth-submit">Registrovať sa</button>
+
+                <div class="auth-switch">
+                    <span>Už máte účet?</span>
+                    <a th:href="@{/auth/login}">Prihláste sa</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>

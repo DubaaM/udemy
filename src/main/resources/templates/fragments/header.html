@@ -1,0 +1,155 @@
+<header class="site-header"
+        th:fragment="header"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid px-content">
+            <a th:href="@{/}" class="navbar-brand brand-lockup">
+                <span class="brand-mark">UKF</span>
+                <span class="brand-text">
+                    <span class="brand-name">UDEMY z UKF</span>
+                    <span class="brand-subtitle">vzdelávací portál</span>
+                </span>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Otvoriť navigáciu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-lg-end" id="mainNavbar">
+                <div sec:authorize="isAnonymous()" class="header-actions header-actions-desktop d-none d-lg-flex mt-3 mt-lg-0">
+                    <a th:href="@{/auth/login}" class="btn btn-outline-primary">Prihlásiť sa</a>
+                    <a th:href="@{/auth/register}" class="btn btn-primary">Registrovať sa</a>
+                </div>
+
+                <div sec:authorize="isAuthenticated()" class="header-actions header-actions-desktop d-none d-lg-flex mt-3 mt-lg-0">
+                    <a sec:authorize="hasRole('STUDENT')"
+                       th:href="@{/student/my-courses}"
+                       class="btn header-course-btn header-course-btn-student">
+                        Moje kurzy
+                    </a>
+                    <a sec:authorize="hasRole('TEACHER')"
+                       th:href="@{/teacher/my-learning}"
+                       class="btn header-course-btn header-course-btn-teacher">
+                        Moje vyučovanie
+                    </a>
+                    <div class="dropdown">
+                        <a href="#"
+                           class="user-menu-toggle"
+                           id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="user-avatar" th:text="${#authentication.principal.initials}">UN</span>
+                            <span class="user-name d-none d-xl-inline"
+                                  th:text="${#authentication.principal.firstName} + ' ' + ${#authentication.principal.lastName}">
+                                Používateľ
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end user-dropdown shadow-sm border-0"
+                            aria-labelledby="dropdownUser">
+                            <li class="user-dropdown-head">
+                                <div>
+                                    <strong th:text="${#authentication.principal.firstName} + ' ' + ${#authentication.principal.lastName}">
+                                        Meno Priezvisko
+                                    </strong>
+                                    <small class="text-muted" th:text="${#authentication.principal.email}">
+                                        email@gmail.com
+                                    </small>
+                                </div>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li sec:authorize="hasRole('STUDENT')">
+                                <a class="dropdown-item" th:href="@{/student/my-courses}">Moje kurzy</a>
+                            </li>
+                            <li sec:authorize="hasRole('TEACHER')">
+                                <a class="dropdown-item" th:href="@{/teacher/my-learning}">Moje vyučovanie</a>
+                            </li>
+                            <li sec:authorize="hasRole('TEACHER')">
+                                <a class="dropdown-item" th:href="@{/teacher/add-course}">Pridať kurz</a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/profile}">Upraviť profil</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/profile#zmena-hesla}">Zmeniť heslo</a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form th:action="@{/auth/logout}" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item logout-menu-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                             viewBox="0 0 24 24"
+                                             fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round" stroke-linejoin="round"
+                                             aria-hidden="true">
+                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                            <polyline points="16 17 21 12 16 7"></polyline>
+                                            <line x1="21" x2="9" y1="12" y2="12"></line>
+                                        </svg>
+                                        Odhlásiť sa
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div sec:authorize="isAnonymous()" class="mobile-menu d-lg-none">
+                    <a th:href="@{/}" class="mobile-menu-link">Všetky kurzy</a>
+                    <a th:href="@{/auth/login}" class="mobile-menu-link">Prihlásiť sa</a>
+                    <a th:href="@{/auth/register}" class="mobile-menu-link mobile-menu-link-primary">Registrovať sa</a>
+                </div>
+
+                <div sec:authorize="isAuthenticated()" class="mobile-menu d-lg-none">
+                    <div class="mobile-user-summary">
+                        <span class="user-avatar" th:text="${#authentication.principal.initials}">UN</span>
+                        <span>
+                            <strong th:text="${#authentication.principal.firstName} + ' ' + ${#authentication.principal.lastName}">
+                                Meno Priezvisko
+                            </strong>
+                            <small th:text="${#authentication.principal.email}">email@gmail.com</small>
+                        </span>
+                    </div>
+
+                    <a sec:authorize="hasRole('STUDENT')"
+                       th:href="@{/student/my-courses}"
+                       class="mobile-menu-link">
+                        Moje kurzy
+                    </a>
+                    <a sec:authorize="hasRole('TEACHER')"
+                       th:href="@{/teacher/my-learning}"
+                       class="mobile-menu-link">
+                        Moje vyučovanie
+                    </a>
+                    <a sec:authorize="hasRole('TEACHER')"
+                       th:href="@{/teacher/add-course}"
+                       class="mobile-menu-link mobile-menu-link-primary">
+                        Pridať kurz
+                    </a>
+
+                    <form th:action="@{/auth/logout}" method="post" class="m-0">
+                        <button type="submit" class="mobile-menu-link mobile-menu-button mobile-logout-link">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                 viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" x2="9" y1="12" y2="12"></line>
+                            </svg>
+                            Odhlásiť sa
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>

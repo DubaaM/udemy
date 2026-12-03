@@ -1,0 +1,125 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}"
+     layout:fragment="content">
+
+    <div class="content-wrapper courses-wrapper catalog-page">
+        <section class="catalog-intro">
+            <div>
+                <h1>Kurzy pre štúdium aj prax</h1>
+                <p>
+                    Vyberte si kurz od vyučujúcich UKF, pokračujte vlastným tempom a majte svoje vzdelávanie
+                    na jednom mieste.
+                </p>
+            </div>
+            <div class="catalog-summary">
+                <span class="summary-number" th:text="${#lists.size(courses)}">0</span>
+                <span class="summary-label">dostupných kurzov</span>
+            </div>
+        </section>
+
+        <section class="catalog-toolbar">
+            <form th:action="@{/}" method="get" class="row align-items-end g-3">
+                <div class="col-xl-6 col-lg-12">
+                    <label for="courseSearch" class="form-label">Hľadať kurz</label>
+                    <div class="input-group search-input-group">
+                        <span class="input-group-text" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                 viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round"
+                                 class="lucide lucide-search">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                        </span>
+                        <input type="text"
+                               class="form-control"
+                               id="courseSearch"
+                               name="q"
+                               th:value="${q}"
+                               placeholder="Názov kurzu">
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-md-4">
+                    <label for="priceRange" class="form-label">Cena</label>
+                    <select class="form-select" id="priceRange" name="priceRange">
+                        <option value="all" th:selected="${priceRange == 'all'}">Všetky ceny</option>
+                        <option value="under-20" th:selected="${priceRange == 'under-20'}">Do 20 €</option>
+                        <option value="20-50" th:selected="${priceRange == '20-50'}">20 - 50 €</option>
+                        <option value="over-50" th:selected="${priceRange == 'over-50'}">Od 50 €</option>
+                    </select>
+                </div>
+
+                <div class="col-xl-2 col-md-4">
+                    <label for="sort" class="form-label">Zoradenie</label>
+                    <select class="form-select" id="sort" name="sort">
+                        <option value="name" th:selected="${sort == 'name'}">Názov (A-Z)</option>
+                        <option value="price-asc" th:selected="${sort == 'price-asc'}">Cena (najlacnejšie)</option>
+                        <option value="price-desc" th:selected="${sort == 'price-desc'}">Cena (najdrahšie)</option>
+                    </select>
+                </div>
+
+                <div class="col-xl-2 col-md-4">
+                    <div class="catalog-actions">
+                        <button type="submit" class="btn btn-primary">Hľadať</button>
+                        <a th:href="@{/}" class="btn btn-outline-secondary">Reset</a>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <div th:if="${#lists.isEmpty(courses)}" class="alert alert-info catalog-empty">
+            Nenašli sa žiadne kurzy.
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(courses)}">
+            <div th:each="course : ${courses}" class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                <a th:href="@{'/course/' + ${course.slug}}" class="course-card">
+                    <div class="card course-modern">
+                        <div class="course-image-wrap">
+                            <img th:src="@{/images/default-course.webp}" class="card-img-top course-image" alt="Kurz">
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="${course.title}">Course Title</h5>
+                            <p class="card-subtitle text-muted"
+                               th:text="${course.teacherFullName}">Author</p>
+                            <div class="course-card-footer">
+                                <span class="card-price"
+                                      th:text="${#numbers.formatDecimal(course.price, 1, 2)} + ' €'">Course Price</span>
+                                <span class="course-open-label">Detail</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <nav th:if="${totalPages > 0}" class="catalog-pagination" aria-label="Stránkovanie kurzov">
+            <div class="pagination-panel">
+                <ul class="pagination mb-0">
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/(page=${currentPage - 1}, q=${q}, priceRange=${priceRange}, sort=${sort})}">
+                            Predchádzajúca
+                        </a>
+                    </li>
+                    <li class="page-item"
+                        th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:classappend="${pageNumber == currentPage} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/(page=${pageNumber}, q=${q}, priceRange=${priceRange}, sort=${sort})}"
+                           th:text="${pageNumber + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/(page=${currentPage + 1}, q=${q}, priceRange=${priceRange}, sort=${sort})}">
+                            Ďalšia
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+</div>

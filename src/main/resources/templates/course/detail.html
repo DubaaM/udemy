@@ -1,0 +1,394 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}"
+     layout:fragment="content">
+
+    <div class="content-wrapper courses-wrapper course-detail-page">
+        <div th:if="${purchaseSuccess}" class="alert alert-success">
+            Kurz bol úspešne zakúpený. Teraz môžete prejsť do jeho obsahu.
+        </div>
+        <div th:if="${courseDeleteError}" class="alert alert-danger">
+            Názov kurzu ste nezadali presne.
+        </div>
+
+        <div class="course-detail-layout">
+            <main class="course-detail-main">
+                <section class="course-detail-hero">
+                    <div class="course-detail-kicker-row">
+                        <h1 th:text="${course.title}">Course Title</h1>
+                        <span th:if="${isOwner}" class="course-status-badge"
+                              th:classappend="${course.statusBadgeClass}"
+                              th:text="${course.statusLabel}">
+                            Publikovaný
+                        </span>
+                    </div>
+                    <p th:text="${course.description}">Course description...</p>
+                </section>
+
+                <section class="lesson-panel">
+                    <div class="lesson-panel-header">
+                        <div>
+                            <h2>Lekcie v kurze</h2>
+                        </div>
+                        <a th:if="${isOwner}"
+                           th:href="@{/teacher/course/{slug}/lessons/create(slug=${course.slug})}"
+                           class="btn btn-primary">
+                            Pridať lekciu
+                        </a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(lessons)}" class="alert alert-info catalog-empty">
+                        Kurz zatiaľ nemá žiadne lekcie.
+                    </div>
+
+                    <ol th:if="${!#lists.isEmpty(lessons)}"
+                        class="lesson-list">
+                        <li class="lesson-item"
+                            th:each="lesson, lessonStat : ${lessons}"
+                            th:classappend="${lesson.deleted} ? 'lesson-deleted'">
+                            <div class="lesson-item-main">
+                                <span class="lesson-number">
+                                    <span class="lesson-position"
+                                          th:text="${lessonStat.count}">
+                                        1
+                                    </span>
+                                </span>
+
+                                <span class="lesson-title"
+                                      th:text="${lesson.title}">
+                                    Lesson Title
+                                </span>
+
+                                <span th:if="${lesson.deleted}"
+                                      class="badge bg-secondary">
+                                    Vymazaná
+                                </span>
+                            </div>
+
+                            <div th:if="${isOwner}" class="lesson-item-actions">
+                                <a th:href="@{/teacher/course/{slug}/lessons/{lessonId}/edit(slug=${course.slug}, lessonId=${lesson.id})}"
+                                   th:if="${!lesson.deleted}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Upraviť
+                                </a>
+
+                                <form th:action="@{/teacher/course/{slug}/lessons/{lessonId}/delete(slug=${course.slug}, lessonId=${lesson.id})}"
+                                      th:if="${!lesson.deleted}"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Vymazať
+                                    </button>
+                                </form>
+
+                                <form th:action="@{/teacher/course/{slug}/lessons/{lessonId}/restore(slug=${course.slug}, lessonId=${lesson.id})}"
+                                      th:if="${lesson.deleted}"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-success">
+                                        Obnoviť
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+            </main>
+
+            <aside class="course-detail-sidebar">
+                <div class="course-sticky-card">
+                    <div class="course-detail-image-wrap">
+                        <img th:src="@{/images/default-course.webp}"
+                             class="course-detail-image"
+                             alt="Kurz">
+                    </div>
+
+                    <div class="course-sticky-body">
+                        <div class="course-price-line"
+                             th:text="${#numbers.formatDecimal(course.price, 1, 2)} + ' €'">
+                            0,00 €
+                        </div>
+
+                        <dl class="course-meta-list">
+                            <div>
+                                <dt>Učiteľ</dt>
+                                <dd th:text="${course.teacherFullName}">
+                                    Author Name
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Študenti</dt>
+                                <dd th:text="${course.enrolledStudents}">
+                                    0
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Lekcie</dt>
+                                <dd th:text="${#lists.size(lessons)}">
+                                    0
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Posledná zmena</dt>
+                                <dd>
+                                    <span th:if="${course.updatedAt != null && isOwner}"
+                                          th:text="${#temporals.format(course.updatedAt, 'dd.MM.yyyy HH:mm:ss')}">
+                                        01.01.2026
+                                    </span>
+
+                                    <span th:if="${course.updatedAt != null && !isOwner}"
+                                          th:text="${#temporals.format(course.updatedAt, 'dd.MM.yyyy')}">
+                                        01.01.2026
+                                    </span>
+
+                                    <span th:if="${course.updatedAt == null}">
+                                        Neuvedené
+                                    </span>
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <div class="course-sidebar-actions">
+                            <div sec:authorize="isAnonymous()">
+                                <p>Pre prístup ku kurzu je potrebné sa prihlásiť.</p>
+
+                                <a th:href="@{/auth/login}"
+                                   class="btn btn-primary w-100">
+                                    Prihlásiť sa
+                                </a>
+                            </div>
+
+                            <div th:if="${isOwner}">
+                                <p class="course-access-note">
+                                    Tento kurz spravujete ako autor.
+                                </p>
+
+                                <div th:if="${#lists.isEmpty(lessons)}"
+                                     class="alert alert-info">
+                                    Kurz zatiaľ nemá žiadne lekcie.
+                                </div>
+
+                                <a th:if="${!#lists.isEmpty(course.lessons)}"
+                                   th:href="@{/course/{slug}/learn(slug=${course.slug})}"
+                                   class="btn btn-primary w-100 mb-2">
+                                    Prejsť do kurzu
+                                </a>
+
+                                <a th:href="@{/teacher/course/{slug}/edit(slug=${course.slug})}"
+                                   class="btn btn-outline-primary w-100 mb-2">
+                                    Upraviť kurz
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-outline-danger w-100"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmDeleteCourseModal">
+                                    Vymazať kurz
+                                </button>
+                            </div>
+
+                            <div sec:authorize="isAuthenticated()"
+                                 th:if="${!isOwner}">
+
+                                <div th:if="${isEnrolled}">
+                                    <p class="course-access-note"
+                                       th:if="${enrollmentCreatedAt != null}"
+                                       th:text="'Kurz ste si kúpili ' + ${#temporals.format(enrollmentCreatedAt, 'dd.MM.yyyy')}">
+                                        Kurz máte zakúpený.
+                                    </p>
+
+                                    <p class="course-access-note"
+                                       th:if="${enrollmentCreatedAt == null}">
+                                        Kurz máte zakúpený.
+                                    </p>
+
+                                    <div th:if="${#lists.isEmpty(lessons)}"
+                                         class="alert alert-info">
+                                        Kurz zatiaľ nemá žiadne lekcie.
+                                    </div>
+
+                                    <a th:if="${!#lists.isEmpty(course.lessons)}"
+                                       th:href="@{/course/{slug}/learn(slug=${course.slug})}"
+                                       class="btn btn-primary w-100">
+                                        Prejsť do kurzu
+                                    </a>
+                                </div>
+
+                                <div th:if="${!isEnrolled}">
+                                    <p class="course-access-note">
+                                        Kurz zatiaľ nemáte zakúpený.
+                                    </p>
+
+                                    <button type="button"
+                                            class="btn btn-primary w-100"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#confirmEnrollCourseModal">
+                                        Kúpiť kurz
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Modal: kúpa kurzu -->
+    <div class="modal fade"
+         id="confirmEnrollCourseModal"
+         tabindex="-1"
+         aria-labelledby="confirmEnrollCourseModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"
+                        id="confirmEnrollCourseModalLabel">
+                        Kúpa kurzu
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Zavrieť">
+                    </button>
+                </div>
+
+                <form th:action="@{/course/{slug}/enroll(slug=${course.slug})}"
+                      method="post">
+
+                    <div class="modal-body">
+                        <p>
+                            Chystáte sa kúpiť kurz:
+                            <strong th:text="${course.title}">
+                                Course Title
+                            </strong>
+                        </p>
+
+                        <p>
+                            Cena kurzu:
+                            <strong th:text="${#numbers.formatDecimal(course.price, 1, 2)} + ' €'">
+                                0,00 €
+                            </strong>
+                        </p>
+
+                        <div class="alert alert-info mb-0">
+                            Po potvrdení platby sa kurz pridá medzi vaše kurzy.
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
+                            Zrušiť
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Potvrdiť kúpu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: vymazanie kurzu -->
+    <div class="modal fade"
+         id="confirmDeleteCourseModal"
+         tabindex="-1"
+         aria-labelledby="confirmDeleteCourseModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"
+                        id="confirmDeleteCourseModalLabel">
+                        Vymazanie kurzu
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Zavrieť">
+                    </button>
+                </div>
+
+                <form th:action="@{/teacher/course/{slug}/delete(slug=${course.slug})}"
+                      method="post">
+
+                    <div class="modal-body">
+                        <p>
+                            <strong>Naozaj chcete vymazať tento kurz?</strong>
+                        </p>
+
+                        <p>
+                            Pre potvrdenie napíšte presný názov kurzu:
+                            <strong id="courseDeleteTitle"
+                                    th:text="${course.title}">
+                                Course Title
+                            </strong>
+                        </p>
+
+                        <input type="text"
+                               id="courseDeleteConfirmationInput"
+                               class="form-control"
+                               name="confirmationTitle"
+                               placeholder="Presný názov kurzu"
+                               autocomplete="off"
+                               required>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
+                            Zrušiť
+                        </button>
+
+                        <button type="submit"
+                                id="courseDeleteSubmitButton"
+                                class="btn btn-danger"
+                                disabled>
+                            Vymazať kurz
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:inline="javascript">
+        const courseDeleteTitle =
+            document.getElementById('courseDeleteTitle');
+
+        const courseDeleteConfirmationInput =
+            document.getElementById('courseDeleteConfirmationInput');
+
+        const courseDeleteSubmitButton =
+            document.getElementById('courseDeleteSubmitButton');
+
+        if (
+            courseDeleteTitle
+            && courseDeleteConfirmationInput
+            && courseDeleteSubmitButton
+        ) {
+            const requiredTitle = courseDeleteTitle.textContent.trim();
+
+            courseDeleteConfirmationInput.addEventListener('input', () => {
+                courseDeleteSubmitButton.disabled =
+                    courseDeleteConfirmationInput.value.trim() !== requiredTitle;
+            });
+        }
+    </script>
+</th:block>

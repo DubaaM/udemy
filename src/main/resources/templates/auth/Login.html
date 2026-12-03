@@ -1,0 +1,53 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}"
+     layout:fragment="content">
+
+    <div class="content-wrapper auth-wrapper">
+        <section class="auth-card auth-card-login">
+            <div class="auth-intro">
+                <h1>Prihlásenie</h1>
+                <p>Pokračujte do svojich kurzov, lekcií a učiteľského rozhrania.</p>
+            </div>
+
+            <form th:action="@{/auth/login}" method="post" class="auth-form">
+                <div th:if="${loginError}" class="alert alert-danger">
+                    Nesprávny email alebo heslo.
+                </div>
+
+                <div th:if="${logoutSuccess}" class="alert alert-success">
+                    Boli ste odhlásený.
+                </div>
+
+                <div th:if="${registerSuccess}" class="alert alert-success">
+                    Registrácia prebehla úspešne. Teraz sa môžete prihlásiť.
+                </div>
+
+                <div class="form-field">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email"
+                           class="form-control"
+                           id="email"
+                           name="email"
+                           placeholder="Zadajte email">
+                </div>
+
+                <div class="form-field">
+                    <label for="password" class="form-label">Heslo</label>
+                    <input type="password"
+                           class="form-control"
+                           id="password"
+                           name="password"
+                           placeholder="Zadajte heslo">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 auth-submit">Prihlásiť sa</button>
+
+                <div class="auth-switch">
+                    <span>Nemáte účet?</span>
+                    <a th:href="@{/auth/register}">Registrujte sa</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>

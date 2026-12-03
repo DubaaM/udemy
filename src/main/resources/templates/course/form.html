@@ -1,0 +1,113 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+     layout:decorate="~{layout}"
+     layout:fragment="content">
+
+    <div class="content-wrapper courses-wrapper form-page form-page-course">
+        <div class="form-layout">
+            <section class="catalog-intro form-intro">
+                <div>
+                    <h1 th:text="${courseForm.id == null} ? 'Nový kurz' : 'Úprava kurzu'">
+                        Pridať nový kurz
+                    </h1>
+                    <p>
+                        Vyplňte základné informácie, cenu a stav kurzu. Lekcie budete spravovať až v detaile kurzu.
+                    </p>
+                </div>
+            </section>
+
+            <div class="form-shell">
+                <div class="form-panel">
+                    <form th:action="${courseForm.id == null} ? @{/teacher/save-course} : @{|/teacher/course/${courseForm.slug}|}"
+                          th:object="${courseForm}"
+                          method="post">
+
+                        <input type="hidden" th:field="*{id}">
+                        <input type="hidden" th:field="*{slug}">
+
+                        <div class="form-field">
+                            <label for="title" class="form-label">Názov kurzu</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{title}"
+                                   id="title"
+                                   placeholder="Zadajte názov kurzu">
+                            <div class="invalid-feedback d-block"
+                                 th:if="${#fields.hasErrors('title')}"
+                                 th:errors="*{title}">
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="description" class="form-label">Popis kurzu</label>
+                            <textarea class="form-control"
+                                      th:field="*{description}"
+                                      id="description"
+                                      rows="4"
+                                      placeholder="Zadajte popis kurzu"></textarea>
+                            <div class="invalid-feedback d-block"
+                                 th:if="${#fields.hasErrors('description')}"
+                                 th:errors="*{description}">
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-field">
+                                    <label for="price" class="form-label">Cena kurzu (€)</label>
+                                    <input type="number"
+                                           class="form-control"
+                                           th:field="*{price}"
+                                           id="price"
+                                           step="0.01"
+                                           min="0"
+                                           placeholder="Zadajte cenu kurzu">
+                                    <div class="invalid-feedback d-block"
+                                         th:if="${#fields.hasErrors('price')}"
+                                         th:errors="*{price}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-field">
+                                    <label for="status" class="form-label">Stav kurzu</label>
+                                    <select class="form-select" th:field="*{status}" id="status">
+                                        <option th:each="status : ${courseForm.statusOptions}"
+                                                th:value="${status}"
+                                                th:text="${status.label}">
+                                            DRAFT
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback d-block"
+                                         th:if="${#fields.hasErrors('status')}"
+                                         th:errors="*{status}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <a th:if="${courseForm.id == null}"
+                               th:href="@{/teacher/my-learning}"
+                               class="btn btn-outline-secondary">
+                                Späť
+                            </a>
+                            <a th:if="${courseForm.id != null}"
+                               th:href="@{/course/{slug}(slug=${courseForm.slug})}"
+                               class="btn btn-outline-secondary">
+                                Späť
+                            </a>
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    th:text="${courseForm.id == null} ? 'Uložiť kurz' : 'Uložiť zmeny'">
+                                Uložiť kurz
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

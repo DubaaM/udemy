@@ -1,0 +1,36 @@
+<footer th:fragment="footer" class="site-footer" xmlns:th="http://www.thymeleaf.org">
+    <div class="container-fluid px-content">
+        <div class="row gy-4 align-items-start">
+            <div class="col-lg-5">
+                <div class="footer-brand">
+                    <span class="brand-mark">UKF</span>
+                    <div>
+                        <strong>UDEMY z UKF</strong>
+                        <p class="mb-0">Vzdelávací portál Katedry informatiky, Fakulty prírodných vied a informatiky, Univerzity Konštantína Filozofa v Nitre pre praktické kurzy vyučovaných predmetov.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <h6>Portál</h6>
+                <ul class="footer-links">
+                    <li><a th:href="@{/}">Katalóg kurzov</a></li>
+                </ul>
+            </div>
+
+            <div class="col-6 col-lg-2">
+                <h6>UKF</h6>
+                <ul class="footer-links">
+                    <li><a href="https://www.ukf.sk">Univerzita UKF</a></li>
+                    <li><a href="https://www.fpvai.ukf.sk">FPVaI UKF</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-3">
+                <h6>Kontakt</h6>
+                <p class="footer-contact mb-2">Tr. A. Hlinku 1, 949 01 Nitra</p>
+                <p class="footer-contact mb-0">© <span th:text="${T(java.time.Year).now()}">2026</span> UDEMY z UKF</p>
+            </div>
+        </div>
+    </div>
+</footer>
